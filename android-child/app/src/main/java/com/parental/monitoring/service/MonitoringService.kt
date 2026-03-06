@@ -6,23 +6,23 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import com.parental.monitoring.worker.MonitoringWorker
+import java.util.concurrent.TimeUnit
 
 class MonitoringService : Service() {
-    private val handler = Handler(Looper.getMainLooper())
-    private val syncRunnable = object : Runnable {
-        override fun run() {
-            // Placeholder for location + app usage collection and API sync every few minutes.
-            handler.postDelayed(this, 3 * 60 * 1000)
-        }
-    }
-
     override fun onCreate() {
         super.onCreate()
         startForeground(1001, buildNotification())
-        handler.post(syncRunnable)
+        val request = PeriodicWorkRequestBuilder<MonitoringWorker>(5, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "monitoring-sync",
+            ExistingPeriodicWorkPolicy.UPDATE,
+            request
+        )
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -37,13 +37,8 @@ class MonitoringService : Service() {
 
         return Notification.Builder(this, channelId)
             .setContentTitle("Parental Monitoring Active")
-            .setContentText("Usage and location monitoring is running")
+            .setContentText("Location and app usage are synced every 5 minutes")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .build()
-    }
-
-    override fun onDestroy() {
-        handler.removeCallbacks(syncRunnable)
-        super.onDestroy()
     }
 }

@@ -1,7 +1,7 @@
-export const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
-export async function fetchJson(path: string, token?: string) {
-  const response = await fetch(`${apiBase}${path}`, {
+export async function apiGet(path: string, token?: string) {
+  const response = await fetch(`${API_URL}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     cache: 'no-store'
   });

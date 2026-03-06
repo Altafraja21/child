@@ -1,41 +1,41 @@
 # AI-Powered Parental Monitoring Platform
 
-Production-ready monorepo scaffold for a parental monitoring ecosystem:
+## Phase 1 — System Architecture Diagram
 
-1. **Backend API** (Node.js/Express/PostgreSQL/Redis/Socket.io)
-2. **AI Risk Detection Engine** (Node.js worker-style service)
-3. **Parent Dashboard** (Next.js + Tailwind)
-4. **Child Android App** (Kotlin foreground monitoring service)
-5. **Infrastructure** (Docker, Nginx, CI)
+```mermaid
+flowchart LR
+  A[Android Child App] -->|/device/location /device/app-usage| B[Backend API - Express TS]
+  C[Parent Dashboard - Next.js] -->|/auth /parent/*| B
+  B <--> D[(PostgreSQL via Prisma)]
+  B <--> E[(Redis)]
+  B <--> F[Socket.io Realtime Gateway]
+  B -->|/risk_score| G[AI Service - FastAPI]
+  H[Nginx] --> B
+  H --> C
+```
 
-## Folder Structure
+## Phase 2 — Folder Structure
 
 ```text
 .
-├── backend
-├── ai-engine
-├── dashboard
-├── android-child
-├── infra
-├── docs
-└── .github/workflows
+├── backend/               # TypeScript Express API + Prisma + Socket.io
+├── dashboard/             # Next.js parent dashboard
+├── android-child/         # Kotlin child monitoring app
+├── ai-service/            # Python FastAPI AI risk engine
+├── infra/nginx/           # Reverse proxy config
+├── docs/                  # Deployment/ops docs
+├── docker-compose.yml
+└── .github/workflows/ci.yml
 ```
 
-## Quick Start
-
-1. Copy env files:
-   - `cp backend/.env.example backend/.env`
-   - `cp ai-engine/.env.example ai-engine/.env`
-   - `cp dashboard/.env.example dashboard/.env.local`
-2. Start with Docker:
+## Run Locally
 
 ```bash
 docker compose up --build
 ```
 
-3. Access:
-   - Backend: `http://localhost:4000`
-   - Dashboard: `http://localhost:3000`
-   - Nginx Gateway: `http://localhost:8080`
-
-See `docs/deployment.md` for deployment details.
+Endpoints:
+- Dashboard: `http://localhost:3000`
+- Backend API: `http://localhost:4000`
+- AI service: `http://localhost:8000`
+- Gateway: `http://localhost:8080`
