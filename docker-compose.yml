@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: monitoring
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    volumes: ["pg_data:/var/lib/postgresql/data"]
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  ai-service:
+    build: ./ai-service
+    ports: ["8000:8000"]
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env.example
+    depends_on: [db, redis, ai-service]
+    ports: ["4000:4000"]
+
+  dashboard:
+    build: ./dashboard
+    env_file: ./dashboard/.env.example
+    depends_on: [backend]
+    ports: ["3000:3000"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    ports: ["8080:80"]
+    depends_on: [dashboard, backend]
+
+volumes:
+  pg_data:
